@@ -3,6 +3,13 @@ import { useState, useEffect } from 'react'
 import './App.css'
 
 function App() {
+
+  // User Personalization
+  const [userName, setUserName] = useState(
+    () => localStorage.getItem('echo-user-name') || ''
+  )
+  const [nameInput, setNameInput] = useState('')
+
   // Daily Intention
   const [intention, setIntention] = useState('')
   const [savedIntention, setSavedIntention] = useState(
@@ -34,6 +41,13 @@ function App() {
     () => JSON.parse(localStorage.getItem('echo-goals') || '[]')
   )
 
+  // Save user name
+  useEffect(() => {
+    if (userName.trim()) {
+      localStorage.setItem('echo-user-name', userName.trim())
+    }
+  }, [userName])
+
   // Save data automatically
   useEffect(() => {
     localStorage.setItem('echo-intention', savedIntention)
@@ -50,6 +64,21 @@ function App() {
   useEffect(() => {
     localStorage.setItem('echo-goals', JSON.stringify(goals))
   }, [goals])
+
+  // Save user name
+  const saveName = () => {
+    if (!nameInput.trim()) return
+    setUserName(nameInput.trim())
+    setNameInput('')
+  }
+
+  // Change user name
+  const changeName = () => {
+    const newName = window.prompt('Enter your new name:', userName)
+    if (newName && newName.trim()) {
+      setUserName(newName.trim())
+    }
+  }
 
   // Save intention
   const saveIntention = () => {
@@ -183,6 +212,42 @@ function App() {
     return 'You are building a habit of self-reflection. Keep recording your thoughts and feelings.'
   }
 
+  // First-time name setup
+  if (!userName) {
+    return (
+      <div className="app-container">
+        <main className="main-content">
+          <section className="hero">
+            <h1>ECHO<span>.</span></h1>
+            <p className="eyebrow">YOUR DIGITAL TWIN</p>
+          </section>
+
+          <section className="panel">
+            <p className="eyebrow">WELCOME TO YOUR SPACE</p>
+            <h2>Let's get to know you ✦</h2>
+            <p>What should we call you?</p>
+
+            <div className="form-group">
+              <input
+                type="text"
+                placeholder="Enter your name..."
+                value={nameInput}
+                onChange={e => setNameInput(e.target.value)}
+                onKeyDown={e => {
+                  if (e.key === 'Enter') saveName()
+                }}
+              />
+
+              <button onClick={saveName}>
+                Enter ECHO ✨
+              </button>
+            </div>
+          </section>
+        </main>
+      </div>
+    )
+  }
+
   return (
     <div className="app-container">
 
@@ -203,7 +268,8 @@ function App() {
 
         <div className="sidebar-footer">
           <p>Designed for</p>
-          <h3>Sharmila ♡</h3>
+          <h3>{userName} ♡</h3>
+          <button onClick={changeName}>Change Name</button>
         </div>
       </aside>
 
@@ -215,7 +281,7 @@ function App() {
           <p className="eyebrow">
             YOUR PERSONAL LIFE INTELLIGENCE
           </p>
-          <h1>Welcome back, Sharmila <span>✦</span></h1>
+          <h1>Welcome back, {userName} <span>✦</span></h1>
           <p>
             Your life, your thoughts, your goals.
             One space to understand yourself better.
@@ -477,7 +543,7 @@ function App() {
           </p>
         </section>
 
-        {/* Analytics and Charts */}
+        {/* Analytics */}
         <section id="analytics" className="panel analytics-section">
           <p className="eyebrow">YOUR LIFE AT A GLANCE</p>
           <h2>Analytics & Charts 📊</h2>
@@ -572,7 +638,7 @@ function App() {
         {/* Footer */}
         <footer className="app-footer">
           <p>ECHO · Your story is still being written. ♡</p>
-          <small>Made with care for Sharmila</small>
+          <small>Made with care for {userName}</small>
         </footer>
 
       </main>
@@ -581,4 +647,3 @@ function App() {
 }
 
 export default App
-
